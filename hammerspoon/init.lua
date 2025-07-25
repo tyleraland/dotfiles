@@ -5,50 +5,42 @@ function hide_app()
     end
 end
 
--- global variable, toggle between 1/4-size and full-size
+-- global variable, toggle between quarter-size and maximized
 windowsize = 1
 function resize()
-    local thiswindow = hs.window.frontmostWindow()
-    if not thiswindow then return end
+    local ctx = getWindowContext()
+    if not ctx then return end
     
-    local loc = thiswindow:frame()
-    local thisscreen = thiswindow:screen()
-    if not thisscreen then return end
-    
-    local screenrect = thisscreen:frame()
-
     if windowsize == 0 then
-        loc.h = screenrect.h / 2
-        loc.w = screenrect.w / 2
+        -- Quarter size (top-left)
+        local cell = Cell(0, 0, 0.5 * ctx.screenGrid.w, 0.5 * ctx.screenGrid.h)
+        grid.set(ctx.window, cell, ctx.screen)
     elseif windowsize == 1 then
-        loc.h = screenrect.h
-        loc.w = screenrect.w
+        -- Maximized
+        local cell = Cell(0, 0, ctx.screenGrid.w, ctx.screenGrid.h)
+        grid.set(ctx.window, cell, ctx.screen)
     end
-    thiswindow:setFrame(loc, 0.1)
     windowsize = (windowsize + 1) % 2
 end
 
 
 function snap_window(dir)
-    local thiswindow = hs.window.frontmostWindow()
-    if not thiswindow then return end
+    local ctx = getWindowContext()
+    if not ctx then return end
     
-    local loc = thiswindow:frame()
-    local thisscreen = thiswindow:screen()
-    if not thisscreen then return end
+    local currentCell = ctx.windowGrid
     
-    local screenrect = thisscreen:frame()
-
     if dir == 'left' then
-        loc.x = 0
+        currentCell.x = 0
     elseif dir == 'right' then
-        loc.x = screenrect.w - loc.w
+        currentCell.x = ctx.screenGrid.w - currentCell.w
     elseif dir == 'up' then
-        loc.y = 0
+        currentCell.y = 0
     elseif dir == 'down' then
-        loc.y = screenrect.h - loc.h
+        currentCell.y = ctx.screenGrid.h - currentCell.h
     end
-    thiswindow:setFrame(loc, 0.1)
+    
+    grid.set(ctx.window, currentCell, ctx.screen)
 end
 
 function call_app(app_name)
@@ -71,9 +63,19 @@ hs.window.animationDuration = 0
 grid = require "hs.grid"
 grid.setMargins('0, 0')
 
-screens = {}
 local screenwatcher = hs.screen.watcher.new(function()
-      screens = hs.screen.allScreens()
+      -- Reinitialize grids when screens change
+      for index,screen in pairs(hs.screen.allScreens()) do
+        if screen:frame().w / screen:frame().h > 2 then
+          grid.setGrid('10 * 4', screen)
+        else
+          if screen:frame().w < screen:frame().h then
+            grid.setGrid('4 * 8', screen)
+          else
+            grid.setGrid('8 * 4', screen)
+          end
+        end
+      end
   end)
   screenwatcher:start()
 -- Set screen grid depending on resolution
@@ -96,73 +98,65 @@ function Cell(x, y, w, h)
   return hs.geometry(x, y, w, h)
 end
 
-current = {}
-function init()
-  current.win = hs.window.focusedWindow()
-  if current.win then
-    current.scr = current.win:screen()
-  else
-    current.scr = nil
-  end
-end
-
-function current:new()
-  init()
-  if not self.win or not self.scr then
-    return nil
-  end
-  o = {}
-  setmetatable(o, self)
-  o.window, o.screen = self.win, self.scr
-  o.screenGrid = grid.getGrid(self.scr)
-  o.windowGrid = grid.get(self.win)
-  return o
+-- Simplified window context helper
+function getWindowContext()
+  local win = hs.window.focusedWindow()
+  if not win then return nil end
+  
+  local screen = win:screen()
+  if not screen then return nil end
+  
+  return {
+    window = win,
+    screen = screen,
+    screenGrid = grid.getGrid(screen),
+    windowGrid = grid.get(win)
+  }
 end
 
 local function throwLeft()
-  local this = current:new()
-  if this then
-    this.window:moveOneScreenWest()
+  local ctx = getWindowContext()
+  if ctx then
+    ctx.window:moveOneScreenWest()
   end
 end
 
 local function throwRight()
-  local this = current:new()
-  if this then
-    this.window:moveOneScreenEast()
+  local ctx = getWindowContext()
+  if ctx then
+    ctx.window:moveOneScreenEast()
   end
 end
 
 local function leftHalf()
-  local this = current:new()
-  if this then
-    local cell = Cell(0, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
-    grid.set(this.window, cell, this.screen)
-    this.window:setShadows(true)
+  local ctx = getWindowContext()
+  if ctx then
+    local cell = Cell(0, 0, 0.5 * ctx.screenGrid.w, ctx.screenGrid.h)
+    grid.set(ctx.window, cell, ctx.screen)
   end
 end
 
 local function rightHalf()
-  local this = current:new()
-  if this then
-    local cell = Cell(0.5 * this.screenGrid.w, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
-    grid.set(this.window, cell, this.screen)
+  local ctx = getWindowContext()
+  if ctx then
+    local cell = Cell(0.5 * ctx.screenGrid.w, 0, 0.5 * ctx.screenGrid.w, ctx.screenGrid.h)
+    grid.set(ctx.window, cell, ctx.screen)
   end
 end
 
 local function topHalf()
-  local this = current:new()
-  if this then
-    local cell = Cell(0, 0, this.screenGrid.w, 0.5 * this.screenGrid.h)
-    grid.set(this.window, cell, this.screen)
+  local ctx = getWindowContext()
+  if ctx then
+    local cell = Cell(0, 0, ctx.screenGrid.w, 0.5 * ctx.screenGrid.h)
+    grid.set(ctx.window, cell, ctx.screen)
   end
 end
 
 local function bottomHalf()
-  local this = current:new()
-  if this then
-    local cell = Cell(0, 0.5 * this.screenGrid.h, this.screenGrid.w, 0.5 * this.screenGrid.h)
-    grid.set(this.window, cell, this.screen)
+  local ctx = getWindowContext()
+  if ctx then
+    local cell = Cell(0, 0.5 * ctx.screenGrid.h, ctx.screenGrid.w, 0.5 * ctx.screenGrid.h)
+    grid.set(ctx.window, cell, ctx.screen)
   end
 end
 
