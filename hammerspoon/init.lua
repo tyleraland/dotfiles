@@ -19,9 +19,9 @@ function resize()
         loc.w = screenrect.w
     end
     thiswindow:setFrame(loc, 0.1)
--- Just maximize
---    windowsize = (windowsize + 1) % 2
+    windowsize = (windowsize + 1) % 2
 end
+
 
 function snap_window(dir)
     local thiswindow = hs.window.frontmostWindow()
@@ -51,22 +51,6 @@ local ch = {"cmd", "ctrl"}
 local cah = {"cmd", "alt", "ctrl"}
 local cahs = {"cmd", "alt", "ctrl", "shift"}
 
------ Bind keys to commands
---
------ Snap window to edge of screen
--- hs.hotkey.bind(ch, "H", function()
---     snap_window('left')
--- end)
--- hs.hotkey.bind(ch, "J", function()
---     snap_window('down')
--- end)
--- hs.hotkey.bind(ch, "K", function()
---     snap_window('up')
--- end)
--- hs.hotkey.bind(ch, "L", function()
---     snap_window('right')
--- end)
---
 
 -- Stolen from: https://github.com/S1ngS1ng/HammerSpoon/blob/master/init.lua
 hs.window.animationDuration = 0
@@ -177,7 +161,7 @@ hs.hotkey.bind(ch,"O", function() call_app("MacVim") end)
 hs.hotkey.bind(ch,"E", function() call_app("Evernote") end)
 hs.hotkey.bind(ch,"F", function() call_app("Finder") end)
 hs.hotkey.bind(ch,"P", function() call_app("Preview") end)
-hs.hotkey.bind(ch,"Y", function() call_app("Spotify") end)
+hs.hotkey.bind(ch,"U", function() call_app("Spotify") end)
 hs.hotkey.bind(ch,";", function() call_app("Microsoft Outlook") end)
 -----
 
@@ -222,17 +206,5 @@ hs.hotkey.bind(ch, "-", function()
 end)
 -----
 
------ Experimental code -----
-function experiment()
-    local thisapp = hs.application.frontmostApplication()
-    local thiswindow = hs.window.frontmostWindow()
-    local thisscreen = thiswindow:screen()
-    local screenrect = thisscreen:frame()
 
-    local loc = thiswindow:frame()
-end
-hs.hotkey.bind(ch, ",", function() experiment() end)
------
-
--- hs.alert.show("Hammerspoon config loaded")
 hs.notify.new({title="Hammerspoon", informativeText="Config loaded"}):send()
