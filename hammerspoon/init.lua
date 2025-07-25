@@ -1,14 +1,20 @@
 function hide_app()
     local thisapp = hs.application.frontmostApplication()
-    hs.application.hide(thisapp)
+    if thisapp then
+        hs.application.hide(thisapp)
+    end
 end
 
 -- global variable, toggle between 1/4-size and full-size
 windowsize = 1
 function resize()
     local thiswindow = hs.window.frontmostWindow()
+    if not thiswindow then return end
+    
     local loc = thiswindow:frame()
     local thisscreen = thiswindow:screen()
+    if not thisscreen then return end
+    
     local screenrect = thisscreen:frame()
 
     if windowsize == 0 then
@@ -25,9 +31,12 @@ end
 
 function snap_window(dir)
     local thiswindow = hs.window.frontmostWindow()
+    if not thiswindow then return end
+    
     local loc = thiswindow:frame()
-
     local thisscreen = thiswindow:screen()
+    if not thisscreen then return end
+    
     local screenrect = thisscreen:frame()
 
     if dir == 'left' then
@@ -43,8 +52,12 @@ function snap_window(dir)
 end
 
 function call_app(app_name)
-    app = hs.application.find(app_name)
-    hs.application.activate(app)
+    local app = hs.application.find(app_name)
+    if app then
+        hs.application.activate(app)
+    else
+        hs.application.launchOrFocus(app_name)
+    end
 end
 
 local ch = {"cmd", "ctrl"}
@@ -86,11 +99,18 @@ end
 current = {}
 function init()
   current.win = hs.window.focusedWindow()
-  current.scr = hs.window.focusedWindow():screen()
+  if current.win then
+    current.scr = current.win:screen()
+  else
+    current.scr = nil
+  end
 end
 
 function current:new()
   init()
+  if not self.win or not self.scr then
+    return nil
+  end
   o = {}
   setmetatable(o, self)
   o.window, o.screen = self.win, self.scr
@@ -101,37 +121,49 @@ end
 
 local function throwLeft()
   local this = current:new()
-  this.window:moveOneScreenWest()
+  if this then
+    this.window:moveOneScreenWest()
+  end
 end
 
 local function throwRight()
   local this = current:new()
-  this.window:moveOneScreenEast()
+  if this then
+    this.window:moveOneScreenEast()
+  end
 end
 
 local function leftHalf()
   local this = current:new()
-  local cell = Cell(0, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
-  grid.set(this.window, cell, this.screen)
-  this.window.setShadows(true)
+  if this then
+    local cell = Cell(0, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
+    grid.set(this.window, cell, this.screen)
+    this.window.setShadows(true)
+  end
 end
 
 local function rightHalf()
   local this = current:new()
-  local cell = Cell(0.5 * this.screenGrid.w, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
-  grid.set(this.window, cell, this.screen)
+  if this then
+    local cell = Cell(0.5 * this.screenGrid.w, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
+    grid.set(this.window, cell, this.screen)
+  end
 end
 
 local function topHalf()
   local this = current:new()
-  local cell = Cell(0, 0, this.screenGrid.w, 0.5 * this.screenGrid.h)
-  grid.set(this.window, cell, this.screen)
+  if this then
+    local cell = Cell(0, 0, this.screenGrid.w, 0.5 * this.screenGrid.h)
+    grid.set(this.window, cell, this.screen)
+  end
 end
 
 local function bottomHalf()
   local this = current:new()
-  local cell = Cell(0, 0.5 * this.screenGrid.h, this.screenGrid.w, 0.5 * this.screenGrid.h)
-  grid.set(this.window, cell, this.screen)
+  if this then
+    local cell = Cell(0, 0.5 * this.screenGrid.h, this.screenGrid.w, 0.5 * this.screenGrid.h)
+    grid.set(this.window, cell, this.screen)
+  end
 end
 
 hs.hotkey.bind(ch, "H", function()
@@ -190,21 +222,6 @@ hs.hotkey.bind(ch, "Left", function()
 end)
 -----
 
------ Volume control ----
-hs.hotkey.bind(ch, "=", function()
-   local outdev = hs.audiodevice.allOutputDevices()[1]
-   local outdev = hs.audiodevice.current()['device']
-   outdev:setOutputVolume(outdev:outputVolume() + 6.25)
-   hs.alert(string.format("Vol: %.0f / 100", outdev:outputVolume()))
-end)
-
-hs.hotkey.bind(ch, "-", function()
-   local outdev = hs.audiodevice.allOutputDevices()[1]
-   local outdev = hs.audiodevice.current()['device']
-   outdev:setOutputVolume(outdev:outputVolume() - 6.25)
-   hs.alert(string.format("Vol: %.0f / 100", outdev:outputVolume()))
-end)
------
 
 
 hs.notify.new({title="Hammerspoon", informativeText="Config loaded"}):send()
