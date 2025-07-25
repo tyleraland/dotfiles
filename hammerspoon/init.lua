@@ -52,9 +52,9 @@ function snap_window(dir)
 end
 
 function call_app(app_name)
-    local app = hs.application.find(app_name)
+    local app = hs.application.get(app_name)
     if app then
-        hs.application.activate(app)
+        app:activate()
     else
         hs.application.launchOrFocus(app_name)
     end
@@ -138,7 +138,7 @@ local function leftHalf()
   if this then
     local cell = Cell(0, 0, 0.5 * this.screenGrid.w, this.screenGrid.h)
     grid.set(this.window, cell, this.screen)
-    this.window.setShadows(true)
+    this.window:setShadows(true)
   end
 end
 
