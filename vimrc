@@ -5,7 +5,7 @@
 " Session
 syntax enable
 set ruler          " show line number on the bar
-set cursorline
+set nocursorline
 set shiftwidth=4 " Specifies amount of whitespace to insert/delete when indenting in normal mode
 set tabstop=4 " Width of tab character
 set autoindent
