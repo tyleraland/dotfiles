@@ -36,17 +36,10 @@ if $TERM == "xterm-256color" || $TERM == "screen-256color" || $COLORTERM == "gno
     set t_Co=256
 endif
 
-" Pathogen
-silent! call pathogen#infect()
-silent! call pathogen#helptags() "generate helptags for everything in runtimepath
-
 filetype plugin indent on
 
-" Vim-colors solarized http://ethanschoonover.com/solarized/vim-colors-solarized
-let g:solarized_termtrans = 1 " highlights cursorline
 set background=dark
 "set background=light
-colorscheme solarized
 
 
 " When ':set list' is invoked, show EOL as NOT-symbol ¬ and tabs as triangle ▸
@@ -66,23 +59,11 @@ set foldnestmax=10  "deepest fold is 10 levels
 set nofoldenable    "don't fold by default
 set foldlevel=1     "Try others
 
-"" Supertab
-"let g:SuperTabDefaultCompletionType = "context" " Will trigger the jedi-vim popup on tab after dot
-
-"    " Always open with NERDTree
-"    autocmd StdinReadPre * let s:std_in=1
-"    autocmd VimEnter * if argc() == 0 && !exists("s:std_in") | NERDTree | endif
-
 " MacVim only
 if has('gui_macvim')
     set guifont=Monaco:h15
     set norelativenumber
     set spell "spellcheck
-"    autocmd vimenter * NERDTree " Open NERDTree on startup
-    " Close vim if the only window left is NERDTree
-"    autocmd bufenter * if (winnr("$") == 1 && exists("b:NERDTreeType") && b:NERDTreeType == "primary") | q | endif
-
-"    # I prefer Solarized Light in MacVim
     set background=light
 "    let date:system("dt")
 "    e ! date "+\%Y-\%m-\%d"

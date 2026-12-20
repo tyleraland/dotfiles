@@ -3,5 +3,4 @@ config/tmux/shared.conf
 config/git/shared
 inputrc
 pylintrc
-vim
 vimrc

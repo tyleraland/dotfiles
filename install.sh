@@ -1,13 +1,13 @@
 #!/bin/bash
 # Sets up these dotfiles. Safe to run again.
 #
-#   ./install.sh            shell, tmux, git and vim: any machine
-#   ./install.sh desktop    also Herdr and Hammerspoon: a Mac you sit at
+#   ./install.sh            shell, tmux, git and vim
+#   ./install.sh desktop    also Herdr and Hammerspoon, for Macs where I use the desktop GUI
 #
 # Names in Manifest (and Manifest.desktop) are linked from the home folder: vimrc
 # becomes ~/.vimrc. ~/.zshrc, ~/.tmux.conf and ~/.gitconfig stay each machine's own
 # files and load the shared part with one line at the top, so what installers add to
-# them, and anything private, stays out of this repo.
+# them stays out of this repo.
 
 set -eu
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,12 +64,6 @@ if [[ ${1:-} == desktop && ! -e ~/.config/herdr-app/settings.json ]]; then
     cp "$SRC/config/herdr-app/settings.json" ~/.config/herdr-app/settings.json
     echo "copied ~/.config/herdr-app/settings.json"
 fi
-
-# Vim plugins
-for repo in altercation/vim-colors-solarized preservim/nerdtree; do
-    dir="$SRC/vim/bundle/${repo#*/}"
-    [[ -d $dir ]] || git clone --quiet --depth 1 "https://github.com/$repo" "$dir"
-done
 
 git config --global --includes user.email >/dev/null ||
     echo "git has no name and email here yet: git config --global user.name ... and user.email ..."

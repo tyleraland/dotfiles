@@ -1,5 +1,4 @@
-# git settings for every machine, included by ~/.gitconfig. Name, email and
-# sign-in belong in ~/.gitconfig.
+# Shared git settings, included by ~/.gitconfig. Name, email and sign-in go there.
 [core]
 	editor = vim
 	pager = less -FMRiX

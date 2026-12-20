@@ -1,13 +1,12 @@
 # dotfiles
 
-Shortcuts, aliases and editor settings for any machine.
+Shortcuts, aliases and editor settings.
 
 ```sh
 git clone https://github.com/tyleraland/dotfiles ~/Code/dotfiles
 ~/Code/dotfiles/install.sh            # shell, tmux, git, vim
-~/Code/dotfiles/install.sh desktop    # also Herdr and Hammerspoon
+~/Code/dotfiles/install.sh desktop    # also Herdr and Hammerspoon, for Macs where I use the desktop GUI
 ```
 
 `~/.zshrc`, `~/.tmux.conf` and `~/.gitconfig` are each machine's own. They load the shared
-part from `config/` and can override it. Tool paths, names, emails and anything private go
-in those files, never here: this repo is public.
+part from `config/` and can override it. Tool paths, names and emails go in those files.

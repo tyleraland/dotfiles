@@ -1,5 +1,4 @@
-# Shell settings for every machine. ~/.zshrc loads this first, so whatever it sets wins.
-# This repo is public: no secrets, work names, or paths that only exist on one machine.
+# Shared shell settings. ~/.zshrc loads this first, so whatever it sets wins.
 
 # Completion, with Homebrew's if it's there (-u: those files can belong to another account)
 [[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
