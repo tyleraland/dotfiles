@@ -1,46 +1,69 @@
 #!/bin/bash
-###
-# Create symlinks from the home directory to dotfiles in dotfiles/ and specified in Manifest
-# NOTE:  This should NOT be invoked with 'source'
-###
+# Sets up these dotfiles. Safe to run again.
+#
+#   ./install.sh            shell, tmux, git and vim
+#   ./install.sh desktop    also Herdr and Hammerspoon, for Macs where I use the desktop GUI
+#
+# Names in Manifest (and Manifest.desktop) are linked from the home folder: vimrc
+# becomes ~/.vimrc. ~/.zshrc, ~/.tmux.conf and ~/.gitconfig stay each machine's own
+# files and load the shared part with one line at the top, so what installers add to
+# them stays out of this repo.
 
-# Determine the directory where the script, and thus the dotfiles, live
-# This should work regardless of the caller's cwd
-SRC="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-BAK=$SRC/.backup
-files=$(cat $SRC/Manifest)
+set -eu
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BAK="$SRC/.backup/$(date +%Y%m%d-%H%M%S)"
 
-# Back up previous dotfiles and install files from manifest
-mkdir -p $BAK
-for file in $files; do
-    # Backup existing files and directories but not symlinks
-    if [[ ( -f ~/.$file || -d ~/.$file ) && ! -L ~/.$file ]]; then
-        mv ~/.$file $BAK/$file.old
+case "${1:-}" in
+    '')      manifests=("$SRC/Manifest") ;;
+    desktop) manifests=("$SRC/Manifest" "$SRC/Manifest.desktop") ;;
+    *)       echo "Usage: $0 [desktop]" >&2; exit 1 ;;
+esac
+
+# Link ~/.<name> to the repo, first moving a real file or folder there to .backup
+link() {
+    local from="$SRC/$1" to="$HOME/.$1"
+    [[ -L $to && $(readlink "$to") == "$from" ]] && return
+    mkdir -p "$(dirname "$to")"
+    if [[ -e $to && ! -L $to ]]; then
+        mkdir -p "$(dirname "$BAK/$1")"
+        mv "$to" "$BAK/$1"
+        echo "moved ~/.$1 to $BAK/$1"
     fi
-    # If file in manifest is in our repo, then create a symlink to it in home with . prefix
-    # echo $SRC/$file
+    ln -sfn "$from" "$to"
+    echo "linked ~/.$1"
+}
 
-    if [[ -f $SRC/$file ]]; then
-        ln -sf $SRC/$file ~/.$file
-        echo ln -sf $SRC/$file ~/.$file
-    elif [[ -d $SRC/$file && ! -L ~/.$file ]]; then # Same for directories
-        ln -sF $SRC/$file ~/.$file
-        echo ln -sF $SRC/$file ~/.$file
-    else
-        echo Did not process $file
+# Put a line at the top of one of the machine's own files
+load() {
+    local file="$HOME/$1" line="$2" target rest=
+    if [[ -L $file ]]; then
+        target=$(readlink "$file")
+        if [[ $target != "$SRC"/* ]]; then
+            echo "skipped ~/$1: it's a link to $target. Put this at the top there: $line"
+            return
+        fi
+        rm "$file"   # linked by an older install.sh; the shared part replaces it
+        echo "unlinked ~/$1 from this repo"
     fi
-done
+    grep -qxF -- "$line" "$file" 2>/dev/null && return
+    [[ -f $file ]] && rest=$(cat "$file"; echo .) && rest=${rest%.}
+    printf '%s\n%s' "$line" "$rest" > "$file"
+    echo "added to ~/$1: $line"
+}
 
-mkdir -p $SRC/vim/bundle
-# Vim plugins
-if [[ ! -d $SRC/vim/bundle/vim-colors-solarized ]]; then
-    git clone https://github.com/altercation/vim-colors-solarized $SRC/vim/bundle/vim-colors-solarized
-fi
-# if [[ ! -d $SRC/vim/bundle/supertab ]]; then
-#     git clone --recursive https://github.com/ervandew/supertab.git $SRC/vim/bundle/supertab
-# fi
-if [[ ! -d $SRC/vim/bundle/nerdtree ]]; then
-    git clone --recursive https://github.com/scrooloose/nerdtree.git $SRC/vim/bundle/nerdtree
+while read -r name; do
+    [[ -n $name ]] && link "$name"
+done < <(cat "${manifests[@]}")
+
+load .zshrc 'source ~/.config/zsh/shared.zsh'
+load .tmux.conf 'source-file ~/.config/tmux/shared.conf'
+load .gitconfig '[include] path = ~/.config/git/shared'
+
+# Herdr saves its settings to this file and zoom depends on the screen, so it's only a start
+if [[ ${1:-} == desktop && ! -e ~/.config/herdr-app/settings.json ]]; then
+    cp "$SRC/config/herdr-app/settings.json" ~/.config/herdr-app/settings.json
+    echo "copied ~/.config/herdr-app/settings.json"
 fi
 
-source ~/.bashrc
+git config --global --includes user.email >/dev/null ||
+    echo "git has no name and email here yet: git config --global user.name ... and user.email ..."
