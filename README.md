@@ -10,3 +10,5 @@ git clone https://github.com/tyleraland/dotfiles ~/Code/dotfiles
 
 `~/.zshrc`, `~/.tmux.conf` and `~/.gitconfig` are each machine's own. They load the shared
 part from `config/` and can override it. Tool paths, names and emails go in those files.
+
+Git diffs page through [delta](https://github.com/dandavison/delta) (`brew install git-delta`).

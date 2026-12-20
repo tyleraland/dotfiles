@@ -27,11 +27,11 @@ zle -N ctrl-d-twice
 bindkey -M viins '^D' ctrl-d-twice
 bindkey -M vicmd '^D' ctrl-d-twice
 
-# History. A command typed after a space isn't saved.
+# History, shared live between open terminals. A command typed after a space isn't saved.
 HISTFILE=${HISTFILE:-~/.zsh_history}
 HISTSIZE=50000
 SAVEHIST=50000
-setopt append_history hist_ignore_dups hist_ignore_space
+setopt share_history hist_ignore_dups hist_ignore_space
 
 # Prompt: [virtualenv] folder branch* / $, red after a command that failed
 autoload -Uz vcs_info

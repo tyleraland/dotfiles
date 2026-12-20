@@ -1,8 +1,14 @@
 # Shared git settings, included by ~/.gitconfig. Name, email and sign-in go there.
+# Diffs page through delta: brew install git-delta
 [core]
 	editor = vim
-	pager = less -FMRiX
+	pager = delta --diff-so-fancy --navigate
 [merge]
 	tool = vimdiff
 [alias]
 	dag = log --graph --format='format:%C(yellow)%h%C(reset) %C(blue)\"%an\" <%ae>%C(reset) %C(magenta)%cr%C(reset)%C(auto)%d%C(reset)%n%s' --date-order
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	light = false
