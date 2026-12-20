@@ -1,13 +1,7 @@
-bash_profile
-bashrc
-git-completion.sh
-gitconfig
+config/zsh/shared.zsh
+config/tmux/shared.conf
+config/git/shared
 inputrc
 pylintrc
-slate
-tmux.conf
 vim
 vimrc
-bash_functions.sh
-bin
-hammerspoon

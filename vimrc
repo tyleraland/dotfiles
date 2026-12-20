@@ -13,7 +13,6 @@ set showcmd
 set expandtab " Uses spaces in lieu of tab characters .. Use ctrl-v <TAB> to literal insert tab
 set history=500
 set undolevels=1000 " 1000 undos
-set shell=bash
 set hlsearch
 set backup
 set relativenumber "Line numbers relative to current line
