@@ -4,9 +4,6 @@
 [[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 autoload -Uz compinit && compinit -u
 
-# Scripts in this repo's bin/ (this file is a link into the repo, so resolve it to find bin/)
-path+=(${${(%):-%x}:A:h:h:h}/bin)
-
 # vi keys. Ctrl-R searches history, with fzf if it's installed.
 export EDITOR=vim VISUAL=vim
 bindkey -v
